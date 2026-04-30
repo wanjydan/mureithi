@@ -1,0 +1,49 @@
+version: "3.9"
+services:
+  app:
+    build: .
+    container_name: transactions-api
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/transactions_db
+      SPRING_DATASOURCE_USERNAME: transactions_user
+      SPRING_DATASOURCE_PASSWORD: transactions_pass
+      SPRING_RABBITMQ_HOST: rabbitmq
+      APP_JWT_SECRET: "change-me-to-a-long-secure-secret-key-at-least-32-bytes"
+      LOGSTASH_HOST: logstash
+      LOGSTASH_PORT: 5000
+    depends_on:
+      - postgres
+      - rabbitmq
+      - logstash
+
+  postgres:
+    image: postgres:16
+    container_name: transactions-postgres
+    environment:
+      POSTGRES_DB: transactions_db
+      POSTGRES_USER: transactions_user
+      POSTGRES_PASSWORD: transactions_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: transactions-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.15.0
+    container_name: transactions-logstash
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./ops/logstash.conf:/usr/share/logstash/pipeline/logstash.conf:ro
+
+volumes:
+  postgres_data:

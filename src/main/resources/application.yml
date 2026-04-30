@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: customer-transactions-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/transactions_db}
+    username: ${SPRING_DATASOURCE_USERNAME:transactions_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:transactions_pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:change-me-to-a-long-secure-secret-key-at-least-32-bytes}
+    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:60}
+  messaging:
+    exchange: ${APP_MQ_EXCHANGE:transaction.exchange}
+    routing-key: ${APP_MQ_ROUTING_KEY:transaction.created}
+    queue: ${APP_MQ_QUEUE:transaction.queue}
+
+logging:
+  file:
+    name: logs/application.log
+  pattern:
+    level: "%5p [${spring.application.name:},traceId=%X{traceId:-}]"
